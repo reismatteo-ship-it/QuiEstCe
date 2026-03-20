@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>R6 — Qui Est-Ce ?</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+:root{--or:#c8c8c8;--bl:#888;--re:#aaa;--gr:#bbb;--bg:#0a0a0a;--cb:#111;--br:#222;--acc:#e0e0e0;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:#e0e0e0;font-family:'Barlow Condensed',sans-serif;min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#333;border-radius:2px}
+
+.screen{display:none;min-height:100vh;flex-direction:column}
+.screen.on{display:flex}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;background:#050505ee;border-bottom:1px solid #222;backdrop-filter:blur(14px);position:sticky;top:0;z-index:100}
+.logo{font-weight:900;font-size:.95rem;color:#ddd;letter-spacing:.22em}
+.topbar-r{display:flex;gap:8px;align-items:center}
+.ob{color:#aaa;font-size:.6rem;font-family:'Share Tech Mono',monospace;letter-spacing:.1em}
+
+/* CENTER */
+.cent{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;position:relative;overflow:hidden}
+.card-center{background:rgba(12,12,12,0.88);border:1px solid #2a2a2a;border-radius:12px;padding:40px 36px;display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;max-width:420px;box-shadow:0 8px 60px #000d;animation:fadeUp .35s ease;position:relative;z-index:1;backdrop-filter:blur(6px)}
+
+/* MENU BG */
+.menu-bg{position:absolute;inset:0;background-size:cover;background-position:center top;filter:blur(3px) brightness(0.18) grayscale(0.4);transform:scale(1.05)}
+.menu-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.55) 0%,rgba(0,0,0,0.8) 100%)}
+
+/* LOGO */
+.ml-sup{font-size:.68rem;letter-spacing:.44em;color:#aaa;margin-bottom:5px}
+.ml-title{font-size:3.2rem;font-weight:900;letter-spacing:.07em;line-height:1;text-shadow:0 0 40px rgba(255,255,255,0.1);color:#e8e8e8}
+.ml-bar{width:64px;height:2px;background:linear-gradient(90deg,#555,#999,#555);margin:10px auto 0;border-radius:2px}
+.ml-stat{color:#444;font-size:.7rem;font-family:'Share Tech Mono',monospace;letter-spacing:.17em;margin-top:9px}
+
+/* BIG BUTTONS */
+.bb{display:flex;align-items:center;gap:14px;padding:15px 22px;border-radius:8px;border:1px solid #2a2a2a;cursor:pointer;color:#ddd;font-family:'Barlow Condensed',sans-serif;width:100%;text-align:left;transition:all .15s;background:#151515}
+.bb:hover{background:#1f1f1f;border-color:#444;transform:translateY(-1px)}
+.bb .bl{font-weight:900;font-size:1.05rem;letter-spacing:.1em;color:#e0e0e0}
+.bb .bs{font-size:.63rem;letter-spacing:.11em;opacity:.55;margin-top:1px;color:#888}
+.bb-ic{font-size:1.4rem;opacity:.7}
+
+/* SMALL BUTTONS */
+.bn{background:#1a1a1a;color:#ddd;border:1px solid #333;padding:9px 20px;border-radius:5px;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:.9rem;letter-spacing:.1em;transition:all .15s}
+.bn:hover{background:#252525;border-color:#555}
+.bn:disabled{opacity:.28;cursor:not-allowed}
+.bs2{background:#0f0f0f;color:#666;border:1px solid #222;padding:9px 16px;border-radius:5px;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.85rem;letter-spacing:.08em;transition:background .15s}
+.bs2:hover{background:#1a1a1a;color:#999}
+.bgh{background:transparent;border:1px solid #333;color:#777;padding:4px 12px;border-radius:4px;cursor:pointer;font-size:.7rem;font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:.08em}
+.bgh:hover{border-color:#666;color:#aaa}
+.ban{padding:10px 24px;border-radius:5px;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1rem;letter-spacing:.12em;transition:all .1s}
+.byes{color:#ccc;border:1px solid #444;background:#1f1f1f}
+.byes:hover{background:#2a2a2a;border-color:#666}
+.bno{color:#888;border:1px solid #333;background:#141414}
+.bno:hover{background:#1f1f1f;border-color:#555}
+
+/* INPUTS */
+.ci{background:#080808;border:2px solid #333;color:#e0e0e0;padding:12px 0;border-radius:6px;font-family:'Share Tech Mono',monospace;font-size:2rem;letter-spacing:.45em;text-align:center;outline:none;width:100%;text-transform:uppercase}
+.ci:focus{border-color:#666}
+.qi{flex:1;background:#0c0c0c;border:1px solid #222;color:#e0e0e0;padding:9px 14px;border-radius:6px;font-family:'Barlow Condensed',sans-serif;font-size:.95rem;outline:none}
+.qi:focus{border-color:#444}
+
+/* SPINNER */
+.spin{width:28px;height:28px;border:3px solid #222;border-top-color:#888;border-radius:50%;animation:spin .75s linear infinite}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;flex:1}
+
+/* CARD */
+.card{position:relative;cursor:pointer;border-radius:7px;overflow:hidden;border:1px solid #1e1e1e;background:#0d0d0d;display:flex;flex-direction:column;transition:all .17s cubic-bezier(.4,0,.2,1);user-select:none}
+.card:hover:not(.low){border-color:#333;transform:translateY(-1px);box-shadow:0 4px 16px #00000077}
+.card.low{opacity:.13;filter:grayscale(1);transform:none!important;cursor:pointer}
+.card.low:hover{opacity:.2}
+.card.sel{border:2px solid #888!important;box-shadow:0 0 18px rgba(180,180,180,0.3)!important;transform:scale(1.04)!important}
+
+/* image area */
+.ci-img{position:relative;width:100%;padding-top:100%;background:#080808;overflow:hidden}
+.ci-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;transition:filter .2s}
+.card:not(.low) .ci-img img{filter:brightness(0.95) contrast(1.05)}
+.ci-img .fi{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:1.8rem;font-weight:900;color:#555;background:#0d0d0d}
+
+/* side badge */
+.side-b{position:absolute;top:4px;left:4px;padding:1px 5px;border-radius:3px;font-size:.5rem;font-weight:900;letter-spacing:.12em;line-height:1.6}
+.side-b.atk{background:#1a1a1a;border:1px solid #333;color:#bbb}
+.side-b.def{background:#141414;border:1px solid #2a2a2a;color:#888}
+
+/* card footer */
+.cf{padding:5px 5px 6px;background:#080808;border-top:1px solid #1a1a1a}
+.cn{font-weight:700;font-size:.72rem;color:#ccc;letter-spacing:.04em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
+.cr{display:flex;justify-content:center;margin-top:3px}
+.rt{font-size:.47rem;font-weight:800;padding:1px 4px;border-radius:3px;letter-spacing:.07em;white-space:nowrap;background:#1a1a1a;color:#666;border:1px solid #252525}
+
+/* GAME LAYOUT */
+.gw{flex:1;display:flex;flex-direction:column;padding:10px;gap:8px}
+.gh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* TOUR BANNER */
+.tour-banner{display:flex;align-items:center;justify-content:space-between;background:#0d0d0d;border:1px solid #222;border-radius:8px;padding:8px 16px;gap:12px;flex-wrap:wrap;flex:1}
+.tb-label{font-size:.6rem;color:#3a3a3a;font-family:'Share Tech Mono',monospace;letter-spacing:.18em}
+.tb-player{font-size:1.4rem;font-weight:900;color:#ccc;letter-spacing:.1em}
+
+/* CTRL */
+.cp{background:#0a0a0a;border:1px solid #1a1a1a;border-radius:8px;padding:10px 14px;display:flex;flex-direction:column;gap:9px}
+.cr2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cw{color:#333;text-align:center;font-family:'Share Tech Mono',monospace;font-size:.78rem}
+.gi{color:#777;font-size:.8rem;font-family:'Share Tech Mono',monospace;align-self:center}
+.lqa{margin-left:auto;padding:5px 12px;border-radius:5px;background:#0d0d0d;border:1px solid #1e1e1e;display:flex;flex-direction:column;gap:1px;font-family:'Share Tech Mono',monospace}
+.qq{color:#2d2d2d;font-size:.64rem}.qa{font-weight:900;font-size:.9rem;letter-spacing:.1em}
+.qyes{color:#aaa}.qno{color:#666}
+
+/* OVERLAY */
+.ov{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.92);backdrop-filter:blur(8px);animation:fadeUp .3s ease}
+.ov.on{display:flex}
+.ocard{background:#0d0d0d;border:1px solid #222;border-radius:12px;padding:40px 36px;display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:400px;text-align:center;box-shadow:0 8px 60px #000}
+.oe{font-size:3.5rem}
+.ot{font-size:2.8rem;font-weight:900;letter-spacing:.08em;color:#ccc}
+.os{color:#666;font-size:.9rem}
+.bl2{animation:blink 1.4s infinite;color:#888;font-size:.72rem;font-family:'Share Tech Mono',monospace}
+.bigt{font-weight:900;font-size:1.8rem;letter-spacing:.08em;color:#ccc}
+
+/* SETUP */
+.sw{flex:1;display:flex;flex-direction:column;padding:10px;gap:10px}
+.sh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pb{background:#1a1a1a;border:1px solid #333;color:#ddd;padding:5px 18px;border-radius:4px;font-weight:900;font-size:1rem;letter-spacing:.15em}
+.si{color:#3a3a3a;font-size:.78rem;font-family:'Share Tech Mono',monospace;letter-spacing:.12em}
+.sl{color:#aaa;font-size:.85rem;font-weight:700}
+
+/* Highlight selected card in setup only */
+.card.sel-setup{border:2px solid #777!important;box-shadow:0 0 14px rgba(150,150,150,0.2)!important}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+@media(max-width:500px){
+  .grid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:5px}
+  .card-center{padding:28px 18px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ LOBBY ══ -->
+<div id="s-lobby" class="screen on">
+  <div class="cent">
+    <div class="menu-bg" id="menu-bg-img"></div>
+    <div class="menu-overlay"></div>
+    <div class="card-center">
+      <div style="text-align:center">
+        <div class="ml-sup">RAINBOW SIX SIEGE</div>
+        <div class="ml-title">QUI EST-CE ?</div>
+        <div class="ml-bar"></div>
+        <div class="ml-stat">74 AGENTS · 30 PIOCHÉS · 2 JOUEURS</div>
+      </div>
+      <div id="lobby-main" style="display:flex;flex-direction:column;gap:10px;width:100%">
+        <button class="bb" onclick="startLocal()"><span class="bb-ic">🖥️</span><div><div class="bl">JEU LOCAL</div><div class="bs">MÊME ÉCRAN · YEUX FERMÉS</div></div></button>
+        <button class="bb" onclick="startHost()"><span class="bb-ic">🌐</span><div><div class="bl">CRÉER UN SALON EN LIGNE</div><div class="bs">PARTAGER UN CODE À L'AMI</div></div></button>
+        <button class="bb" onclick="showJoin()"><span class="bb-ic">🔗</span><div><div class="bl">REJOINDRE UN SALON</div><div class="bs">ENTRER UN CODE DE SALON</div></div></button>
+      </div>
+      <div id="lobby-join" style="display:none;flex-direction:column;gap:10px;width:100%">
+        <div style="color:#3a3a3a;font-size:.8rem;font-family:'Share Tech Mono',monospace;letter-spacing:.12em;text-align:center">ENTREZ LE CODE DU SALON</div>
+        <input id="jci" class="ci" maxlength="6" placeholder="A3X9KZ" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')doJoin()"/>
+        <div style="display:flex;gap:8px">
+          <button class="bs2" onclick="hideJoin()" style="flex:1">← Retour</button>
+          <button class="bn" onclick="doJoin()" style="flex:1">Rejoindre →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ WAITING ══ -->
+<div id="s-wait" class="screen">
+  <div class="cent">
+    <div class="menu-bg" id="menu-bg-img2"></div>
+    <div class="menu-overlay"></div>
+    <div class="card-center">
+      <div style="color:#3a3a3a;font-size:.68rem;letter-spacing:.3em;font-family:'Share Tech Mono',monospace">CODE DU SALON</div>
+      <div id="room-disp" style="font-size:3.8rem;font-weight:900;letter-spacing:.35em;color:#ddd;line-height:1"></div>
+      <div style="color:#2d2d2d;font-size:.74rem;font-family:'Share Tech Mono',monospace;text-align:center;line-height:1.9">Partagez ce code à votre adversaire.<br/>En attente de connexion...</div>
+      <div class="spin"></div>
+      <button class="bgh" onclick="restart()">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SETUP ══ -->
+<div id="s-setup" class="screen">
+  <div class="topbar"><span class="logo">⬡ R6 · QUI EST-CE ?</span><div class="topbar-r"><span id="setup-ob" class="ob" style="display:none"></span><button class="bgh" onclick="restart()">✕ QUITTER</button></div></div>
+  <div class="sw">
+    <div class="sh">
+      <div id="setup-pb" class="pb">JOUEUR 1</div>
+      <div class="si">CHOISISSEZ VOTRE AGENT SECRET</div>
+      <div id="setup-sl" class="sl" style="display:none"></div>
+      <button id="setup-lock" class="bn" style="margin-left:auto;opacity:.28;cursor:not-allowed" disabled onclick="lockAgent()">Verrouiller 🔒</button>
+    </div>
+    <div class="grid" id="setup-grid"></div>
+  </div>
+</div>
+
+<!-- ══ SETUP WAIT ══ -->
+<div id="s-swait" class="screen">
+  <div class="cent"><div class="card-center">
+    <div style="font-size:2.5rem">⏳</div>
+    <div class="bigt">Agent verrouillé !</div>
+    <div style="color:#3a3a3a;font-family:'Share Tech Mono',monospace;font-size:.74rem">En attente de l'adversaire...</div>
+    <div class="spin"></div>
+  </div></div>
+</div>
+
+<!-- ══ GAME ══ -->
+<div id="s-game" class="screen">
+  <div class="topbar"><span class="logo">⬡ R6 · QUI EST-CE ?</span><div class="topbar-r"><span id="g-ob" class="ob" style="display:none"></span><button class="bgh" onclick="restart()">✕ QUITTER</button></div></div>
+  <div class="gw">
+    <div id="g-head" class="gh"></div>
+    <div class="grid" id="game-grid"></div>
+    <div class="cp" id="ctrl-panel"></div>
+  </div>
+</div>
+
+<!-- ══ OVERLAYS ══ -->
+<div id="ov-switch" class="ov">
+  <div class="ocard">
+    <div class="oe">↔️</div>
+    <div class="ot">Passez l'écran</div>
+    <div class="os">Au tour du <strong id="sw-next" style="color:#ccc"></strong></div>
+    <div class="bl2" id="sw-warn"></div>
+    <button class="bn" id="sw-btn" onclick="confirmSwitch()"></button>
+  </div>
+</div>
+<div id="ov-locked" class="ov">
+  <div class="ocard">
+    <div class="oe">✅</div>
+    <div class="ot">Joueur 1 prêt !</div>
+    <div class="os">Passez l'écran au <strong style="color:#ccc">Joueur 2</strong></div>
+    <div class="bl2">⚠ JOUEUR 1 : FERMEZ LES YEUX</div>
+    <button class="bn" onclick="startP2Setup()">Joueur 2 est prêt →</button>
+  </div>
+</div>
+<div id="ov-go" class="ov">
+  <div class="ocard">
+    <div class="oe" id="go-em">🏆</div>
+    <div class="ot" id="go-ti"></div>
+    <div class="os" id="go-su"></div>
+    <button class="bn" id="go-btn" onclick="handleGOBtn()"></button>
+  </div>
+</div>
+
+<script>
+// ══ BACKGROUND IMAGE (base64) ══
+const BG_B64 = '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';
+(function(){
+  const url = 'data:image/png;base64,' + BG_B64;
+  ['menu-bg-img','menu-bg-img2'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.style.backgroundImage = 'url(' + url + ')';
+  });
+})();
+
+// ══ ALL 74 AGENTS WITH CONFIRMED UBISOFT URLS ══
+const CDN = 'https://staticctf.ubisoft.com/J3yJr34U2pZ2Ieem48Dwy9uqj5PNUQTn/';
+const AGENTS = [
+  // ─── ATK ───
+  {name:'Sledge',     side:'ATK',role:'Breach',       img:CDN+'6eIdbZWLBIdtCygNAu9uue/8856e29f0e9ebc3b6ed996223586ebce/r6-operators-list-sledge.png'},
+  {name:'Thatcher',   side:'ATK',role:'Hard Breach',  img:CDN+'1QdHqgaaBq5vgXUJBwBmkT/r6-operators-list-thatcher.png'},
+  {name:'Ash',        side:'ATK',role:'Breach',       img:CDN+'5u6Ak7dkTb4yOjaP1hlGuT/cf52b8e0ac096bf55d764fc8b4fe7f9b/r6s-operators-list-blackbeard.png'},
+  {name:'Thermite',   side:'ATK',role:'Hard Breach',  img:CDN+'7MdVMpafww11MfSVMEzyTK/4d4c5d92585c7cf11a28cbf9456e3d9e/r6-operators-list-echo.png'},
+  {name:'Twitch',     side:'ATK',role:'Intel',        img:CDN+'4wYSIOO4AKq0nw1GbulGns/fcd32bda72facd7062a25ad3764f21e9/r6-operators-list-lion.png'},
+  {name:'Montagne',   side:'ATK',role:'Shield',       img:CDN+'6VkZ60XV4HWhbQaoMpfjnw/1bd7667a572622371627e90e5e572455/r6-operators-list-finka.png'},
+  {name:'Glaz',       side:'ATK',role:'Intel',        img:CDN+'48ebOPwZWlyktdhawglqlI/819d0565c7f545e97526e4dda0a2f129/r6-operators-list-vigil.png'},
+  {name:'Fuze',       side:'ATK',role:'Crowd Ctrl',   img:CDN+'7fjUupLXClpcdTyqdvPv24/e4492917c18682ef09f9b0445176b2f2/r6-operators-list-dokkaebi.png'},
+  {name:'Blitz',      side:'ATK',role:'Shield',       img:CDN+'z60t1OJxJoHqm2zp0t5dL/4acc0904444f43b12a17f6a578322cf9/r6-operators-list-zofia.png'},
+  {name:'IQ',         side:'ATK',role:'Intel',        img:CDN+'6110n4X8KghHzBtPrksrKD/28e78ce725b3d1cd35c6f0967c0524b8/r6-operators-list-ela.png'},
+  {name:'Buck',       side:'ATK',role:'Breach',       img:CDN+'36BxtuVTQFrNh2OPyJ2px3/6db32fa8151b9a925acdd65d289bcf0f/r6-operators-list-ying.png'},
+  {name:'Blackbeard', side:'ATK',role:'Shield',       img:CDN+'5u6Ak7dkTb4yOjaP1hlGuT/cf52b8e0ac096bf55d764fc8b4fe7f9b/r6s-operators-list-blackbeard.png'},
+  {name:'Capitão',   side:'ATK',role:'Crowd Ctrl',   img:CDN+'3AZlhNFA21aKL2MdAIEwa8/abfce9018a7a08c120d707fbc28ae709/r6-operators-list-capitao.png'},
+  {name:'Hibana',     side:'ATK',role:'Hard Breach',  img:CDN+'7mAs4mz2zA4wjPZsNg6tys/e4fbdbfe20406c2655b56ba420b839aa/r6-operators-list-hibana.png'},
+  {name:'Jackal',     side:'ATK',role:'Intel',        img:CDN+'kbyJly2JDRxFrjFSrptiy/ebbdae24cdfed025b0872742bb6c2a96/r6-operators-list-jackal.png'},
+  {name:'Ying',       side:'ATK',role:'Crowd Ctrl',   img:CDN+'36BxtuVTQFrNh2OPyJ2px3/6db32fa8151b9a925acdd65d289bcf0f/r6-operators-list-ying.png'},
+  {name:'Zofia',      side:'ATK',role:'Crowd Ctrl',   img:CDN+'z60t1OJxJoHqm2zp0t5dL/4acc0904444f43b12a17f6a578322cf9/r6-operators-list-zofia.png'},
+  {name:'Dokkaebi',   side:'ATK',role:'Intel',        img:CDN+'7fjUupLXClpcdTyqdvPv24/e4492917c18682ef09f9b0445176b2f2/r6-operators-list-dokkaebi.png'},
+  {name:'Lion',       side:'ATK',role:'Intel',        img:CDN+'4wYSIOO4AKq0nw1GbulGns/fcd32bda72facd7062a25ad3764f21e9/r6-operators-list-lion.png'},
+  {name:'Finka',      side:'ATK',role:'Support',      img:CDN+'6VkZ60XV4HWhbQaoMpfjnw/1bd7667a572622371627e90e5e572455/r6-operators-list-finka.png'},
+  {name:'Maverick',   side:'ATK',role:'Hard Breach',  img:CDN+'1MmaEupq7KOe6it1trqIWP/3f4246349a36e28f4d9299f9368612c1/r6-operators-list-maverick.png'},
+  {name:'Nomad',      side:'ATK',role:'Flank Watch',  img:CDN+'3VHhiyMOUkBOW1u1Zh5eGH/9e603d3e6926fc26ebee494b3040eba7/r6-operators-list-nomad.png'},
+  {name:'Gridlock',   side:'ATK',role:'Crowd Ctrl',   img:CDN+'27gUsHtPmP86NRs4cPug1o/31ea0005ad1afc68a8ebcc477934ded6/r6-operators-list-gridlock.png'},
+  {name:'Nøkk',       side:'ATK',role:'Flank Watch',  img:CDN+'VeXso9iKMqBDrSmuJ2kBx/b8020ed099ddbdcb31ec809b9d7da152/r6-operators-list-nokk.png'},
+  {name:'Amaru',      side:'ATK',role:'Breach',       img:CDN+'5jumFHxGXFA7HehPNn0uGD/e00f3d67802944d0c7aba72455e1ba6a/r6-operators-list-amaru.png'},
+  {name:'Kali',       side:'ATK',role:'Hard Breach',  img:CDN+'41NACeIbkdnIWgnwq0HzD4/9713f8e58b9a8c253b7507b59169bb3c/r6-operators-list-kali_358317.png'},
+  {name:'Iana',       side:'ATK',role:'Intel',        img:CDN+'6vES8lEllMwW9OaBYRT7YX/39b5fe90684d7ce637a7d025cdd1ec96/r6s-operator-list-iana.png'},
+  {name:'Ace',        side:'ATK',role:'Hard Breach',  img:CDN+'5snW47tH4a5VuPhidr61sm/40b812d32eb85b5c3390865541578bea/r6s-operator-list-ace.png'},
+  {name:'Zero',       side:'ATK',role:'Intel',        img:CDN+'24jDQIfDdVMLX5K54pKNe5/58dec3b1e7d32a637bc76560e0cf0385/r6s-operator-list-zero.png'},
+  {name:'Flores',     side:'ATK',role:'Intel',        img:CDN+'3hXRjYHsrlFOocJjyxyYZY/29eb8f1ad9eab150518a053b775c336f/r6s-operators-list-flores.png'},
+  {name:'Osa',        side:'ATK',role:'Shield',       img:CDN+'3Dg95rvyhPtw588r60vIPM/75e609068a0b205cc4dbc7bf3e517f51/r6s-operators-list-osa.png'},
+  {name:'Sens',       side:'ATK',role:'Crowd Ctrl',   img:CDN+'1ieRqIy6e47QH48sTp1W4a/59f8188d94ae610bf76da26b4fef0b92/r6s-operators-list-sens.png'},
+  {name:'Grim',       side:'ATK',role:'Flank Watch',  img:CDN+'7fwxcTrdNLQbXkfBJglLaN/38d901042d7debc709c266a46f856d7e/r6s-operators-list-grim.png'},
+  {name:'Brava',      side:'ATK',role:'Intel',        img:CDN+'7piw6czbaAsv6NnYXtJZay/02683e035ab9481bbe8cbf669113c84d/r6s-operators-list-brava.png'},
+  {name:'Ram',        side:'ATK',role:'Breach',       img:CDN+'7uO4bXss6I8nCRVOxYKxEf/5be8def62a24cc353d1342296b9a5f27/r6s-operators-list-ram.png'},
+  {name:'Deimos',     side:'ATK',role:'Intel',        img:CDN+'2TV52rbjzuWtMGezWio1ox/2ec949f545995fc79fb3dc393a650992/r6s-operators-list-deimos.png'},
+  // ─── DEF ───
+  {name:'Smoke',      side:'DEF',role:'Crowd Ctrl',   img:CDN+'2Q9Y4UXzkQfECOw5fX3QrI/bfd6532c840cb06a22e0196f2acfc462/r6-operators-list-mira.png'},
+  {name:'Mute',       side:'DEF',role:'Intel Deny',   img:CDN+'3woPDn0yMuXfkr2RYoymFj/964dfe9277e5299b0125c33b39e165d1/r6-operators-list-lesion.png'},
+  {name:'Castle',     side:'DEF',role:'Fortifier',    img:CDN+'4RZ2Vwk7HozKMCtS5gFMp7/e1b930e3c80590a316939d9df0d88660/r6-operators-list-caveira.png'},
+  {name:'Pulse',      side:'DEF',role:'Intel',        img:CDN+'7MdVMpafww11MfSVMEzyTK/4d4c5d92585c7cf11a28cbf9456e3d9e/r6-operators-list-echo.png'},
+  {name:'Doc',        side:'DEF',role:'Support',      img:CDN+'7xN3HJXlOBxAQ3aWqJv1Yx/r6-operators-list-valkyrie.png'},
+  {name:'Rook',       side:'DEF',role:'Support',      img:CDN+'11nzEgSwdAXLow3kPl0wom/3fdf2b0aa1c1af7ef785d28cf5d80114/r6-operators-list-alibi.png'},
+  {name:'Kapkan',     side:'DEF',role:'Trapper',      img:CDN+'6QNXf9qRkqzOdsprj2SWgI/0c4cc3b9423cada4fed0ba5ae2c9c722/r6-operators-list-maestro.png'},
+  {name:'Tachanka',   side:'DEF',role:'Crowd Ctrl',   img:CDN+'48ebOPwZWlyktdhawglqlI/819d0565c7f545e97526e4dda0a2f129/r6-operators-list-vigil.png'},
+  {name:'Jäger',      side:'DEF',role:'Intel Deny',   img:CDN+'3tTgRbA9GdeLTmI1mPObsp/449b741eaa4f6dd810b8914145de75bb/r6s-operators-list-clash.png'},
+  {name:'Bandit',     side:'DEF',role:'Intel Deny',   img:CDN+'9ATWPlasUTzxyJMNlV9SM/16dd669d06990b12088660ffc77bd6b3/r6-operators-list-kaid.png'},
+  {name:'Frost',      side:'DEF',role:'Trapper',      img:CDN+'5NwXzotdPIQuvWugaam4JA/eaf8febf1432c5f2f015318c83890d93/r6-operators-list-mozzie_343537.png'},
+  {name:'Valkyrie',   side:'DEF',role:'Intel',        img:CDN+'72pEJEYxwPGoW221XvdmAJ/ea79dbd58064cbc99a1514e1b1641586/r6-operators-list-warden.png'},
+  {name:'Caveira',    side:'DEF',role:'Intel',        img:CDN+'4RZ2Vwk7HozKMCtS5gFMp7/e1b930e3c80590a316939d9df0d88660/r6-operators-list-caveira.png'},
+  {name:'Echo',       side:'DEF',role:'Crowd Ctrl',   img:CDN+'7MdVMpafww11MfSVMEzyTK/4d4c5d92585c7cf11a28cbf9456e3d9e/r6-operators-list-echo.png'},
+  {name:'Mira',       side:'DEF',role:'Intel',        img:CDN+'2Q9Y4UXzkQfECOw5fX3QrI/bfd6532c840cb06a22e0196f2acfc462/r6-operators-list-mira.png'},
+  {name:'Lesion',     side:'DEF',role:'Trapper',      img:CDN+'3woPDn0yMuXfkr2RYoymFj/964dfe9277e5299b0125c33b39e165d1/r6-operators-list-lesion.png'},
+  {name:'Ela',        side:'DEF',role:'Trapper',      img:CDN+'6110n4X8KghHzBtPrksrKD/28e78ce725b3d1cd35c6f0967c0524b8/r6-operators-list-ela.png'},
+  {name:'Vigil',      side:'DEF',role:'Intel Deny',   img:CDN+'48ebOPwZWlyktdhawglqlI/819d0565c7f545e97526e4dda0a2f129/r6-operators-list-vigil.png'},
+  {name:'Maestro',    side:'DEF',role:'Intel',        img:CDN+'6QNXf9qRkqzOdsprj2SWgI/0c4cc3b9423cada4fed0ba5ae2c9c722/r6-operators-list-maestro.png'},
+  {name:'Alibi',      side:'DEF',role:'Trapper',      img:CDN+'11nzEgSwdAXLow3kPl0wom/3fdf2b0aa1c1af7ef785d28cf5d80114/r6-operators-list-alibi.png'},
+  {name:'Clash',      side:'DEF',role:'Shield',       img:CDN+'3tTgRbA9GdeLTmI1mPObsp/449b741eaa4f6dd810b8914145de75bb/r6s-operators-list-clash.png'},
+  {name:'Kaid',       side:'DEF',role:'Intel Deny',   img:CDN+'9ATWPlasUTzxyJMNlV9SM/16dd669d06990b12088660ffc77bd6b3/r6-operators-list-kaid.png'},
+  {name:'Mozzie',     side:'DEF',role:'Intel',        img:CDN+'5NwXzotdPIQuvWugaam4JA/eaf8febf1432c5f2f015318c83890d93/r6-operators-list-mozzie_343537.png'},
+  {name:'Warden',     side:'DEF',role:'Intel Deny',   img:CDN+'72pEJEYxwPGoW221XvdmAJ/ea79dbd58064cbc99a1514e1b1641586/r6-operators-list-warden.png'},
+  {name:'Goyo',       side:'DEF',role:'Trapper',      img:CDN+'1ylXIr2TxRcFMSKfRhXJXh/5202b0fdfbf43545e8c40a8232a438c3/r6-operators-list-goyo.png'},
+  {name:'Wamai',      side:'DEF',role:'Intel Deny',   img:CDN+'2ZSUcKWczIo1w2WwzNan5B/98938e59a958117b46901c57fce98ae7/r6-operators-list-wamai_358318.png'},
+  {name:'Oryx',       side:'DEF',role:'Breach',       img:CDN+'3JBOp3MXgGeuEwyoYrkuMi/b7aa3c4a3fa6f165135954aa30252838/r6s-operator-list-oryx.png'},
+  {name:'Melusi',     side:'DEF',role:'Crowd Ctrl',   img:CDN+'1yoVAGw5rEQ8zPPHoQSDJb/b16a570fadb3342416c5c44847cc651a/r6s-operator-list-melusi.png'},
+  {name:'Aruni',      side:'DEF',role:'Fortifier',    img:CDN+'4yfuWCW8O4ja2VqR9tXqaE/c8dd123a6405959cf4f091c3854c9d96/r6s-operators-list-aruni.png'},
+  {name:'Thunderbird',side:'DEF',role:'Support',      img:CDN+'3gadEIZqtSfsHstfPMe3bz/424c7e4c21276e99f41a8c75478aa5e5/r6s-operators-list-thunderbird.png'},
+  {name:'Thorn',      side:'DEF',role:'Crowd Ctrl',   img:CDN+'7LbjnSD3wKQXWhoxSXv3vu/238defac906026c3763e93041e3d96f9/r6s-operators-list-thorn.png'},
+  {name:'Azami',      side:'DEF',role:'Fortifier',    img:CDN+'5M7OGhXfAf5Q0Cdo1YJkRE/2e4c141357cf97d54c6840ee38f6bf76/r6s-operators-list-azami.png'},
+  {name:'Solis',      side:'DEF',role:'Intel',        img:CDN+'2OV2K9FVqJdSNAogr0Wpod/62f2016a6c660714eb9a3c4a1f8196d4/r6s-operators-list-solis.png'},
+  {name:'Fenrir',     side:'DEF',role:'Crowd Ctrl',   img:CDN+'336St2UBdDDhJnI1Nbcqo9/845b0822369af2bb64e2ff7f2e7292f9/r6s-operators-list-fenrir.png'},
+  {name:'Tubarão',   side:'DEF',role:'Intel Deny',   img:CDN+'1ceva9aObGqSk9C9UNehdK/8541f4312f3b363c0692b7ce19e40725/r6s-operators-list-tubarao.png'},
+  {name:'Skopós',    side:'DEF',role:'Intel',        img:CDN+'3lK6qZnfGtclnA6uhyGovV/63e2969f276794c8c240c207c34e41a6/r6s-operators-list-skopos.png'},
+];
+
+// ══ STATE ══
+let G={agents:[],p1:null,p2:null,lowP1:{},lowP2:{},cur:1,lastQA:null,waitAns:false,pendingQ:'',guessMode:false,gTarget:null,gameOver:null,online:false,myP:1,room:'',poll:null,setupSel:null,setupPhase:'p1'};
+
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=0|Math.random()*(i+1);[b[i],b[j]]=[b[j],b[i]];}return b;}
+function genCode(){return Math.random().toString(36).slice(2,8).toUpperCase();}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById('s-'+id).classList.add('on');}
+function ov(id,on){document.getElementById('ov-'+id).classList.toggle('on',on);}
+async function stSet(k,v){try{await window.storage.set('r6:'+k,JSON.stringify(v),true);}catch{}}
+async function stGet(k){try{const r=await window.storage.get('r6:'+k,true);if(r&&r.value!==undefined)return JSON.parse(r.value);}catch{}return null;}
+
+// ══ LOBBY ══
+function showJoin(){document.getElementById('lobby-main').style.display='none';document.getElementById('lobby-join').style.display='flex';}
+function hideJoin(){document.getElementById('lobby-main').style.display='flex';document.getElementById('lobby-join').style.display='none';}
+function startLocal(){G.agents=shuffle(AGENTS).slice(0,30);G.online=false;G.myP=1;G.cur=1;G.lowP1={};G.lowP2={};G.setupPhase='p1';enterSetup();}
+async function startHost(){
+  const code=genCode(),a=shuffle(AGENTS).slice(0,30);
+  Object.assign(G,{agents:a,online:true,myP:1,room:code});
+  await stSet(code+':agents',a.map(x=>x.name));await stSet(code+':joined',0);
+  document.getElementById('room-disp').textContent=code;show('wait');
+  G.poll=setInterval(async()=>{const v=await stGet(code+':joined');if(v===1){clearInterval(G.poll);enterSetup();}},1400);
+}
+async function doJoin(){
+  const code=document.getElementById('jci').value.trim();if(code.length!==6)return;
+  const names=await stGet(code+':agents');if(!names){alert('Salon introuvable.');return;}
+  G.agents=names.map(n=>AGENTS.find(a=>a.name===n)).filter(Boolean);
+  Object.assign(G,{online:true,myP:2,room:code});await stSet(code+':joined',1);enterSetup();
+}
+
+// ══ SETUP ══
+function enterSetup(){
+  G.setupSel=null;
+  document.getElementById('setup-sl').style.display='none';
+  const lb=document.getElementById('setup-lock');lb.disabled=true;lb.style.opacity='.28';lb.style.cursor='not-allowed';
+  const ob=document.getElementById('setup-ob');
+  if(G.online){ob.style.display='inline';ob.textContent='🟢 EN LIGNE · '+G.room;document.getElementById('setup-pb').textContent='JOUEUR '+G.myP;}
+  else{ob.style.display='none';document.getElementById('setup-pb').textContent=G.setupPhase==='p1'?'JOUEUR 1':'JOUEUR 2';}
+  renderSetupGrid();show('setup');
+}
+function renderSetupGrid(){
+  const g=document.getElementById('setup-grid');g.innerHTML='';
+  G.agents.forEach(a=>g.appendChild(mkCard(a,{setup:true})));
+}
+function selectSetupAgent(a){
+  G.setupSel=a;
+  document.getElementById('setup-sl').style.display='inline';
+  document.getElementById('setup-sl').textContent='→ '+a.name;
+  const lb=document.getElementById('setup-lock');lb.disabled=false;lb.style.opacity='1';lb.style.cursor='pointer';
+  document.querySelectorAll('#setup-grid .card').forEach(c=>{c.classList.remove('sel-setup');if(c.dataset.name===a.name)c.classList.add('sel-setup');});
+}
+async function lockAgent(){
+  const a=G.setupSel;if(!a)return;
+  if(G.online){
+    if(G.myP===1)G.p1=a;else G.p2=a;
+    await stSet(G.room+(G.myP===1?':p1s':':p2s'),a.name);
+    show('swait');
+    G.poll=setInterval(async()=>{
+      const ok=await stGet(G.room+(G.myP===1?':p2s':':p1s'));
+      if(ok){clearInterval(G.poll);const oa=AGENTS.find(x=>x.name===ok)||G.agents[0];if(G.myP===1)G.p2=oa;else G.p1=oa;enterGame();}
+    },1300);
+  } else {
+    if(G.setupPhase==='p1'){G.p1=a;ov('locked',true);}
+    else{G.p2=a;ov('locked',false);enterGame();}
+  }
+}
+function startP2Setup(){ov('locked',false);G.setupPhase='p2';enterSetup();}
+
+// ══ GAME ══
+function enterGame(){
+  G.lowP1={};G.lowP2={};G.cur=1;G.lastQA=null;G.waitAns=false;G.pendingQ='';G.guessMode=false;G.gTarget=null;G.gameOver=null;
+  if(G.online){
+    stSet(G.room+':gs',{cur:1,lP1:{},lP2:{},lastQA:null,waitAns:false,pendingQ:'',gm:false,gt:null,over:null});
+    G.poll=setInterval(pollGS,1100);
+    document.getElementById('g-ob').style.display='inline';
+    document.getElementById('g-ob').textContent='🟢 EN LIGNE · '+G.room;
+  }
+  renderGame();show('game');
+}
+async function pollGS(){
+  const s=await stGet(G.room+':gs');if(!s)return;
+  let ch=false;
+  if(s.cur!==undefined&&s.cur!==G.cur){G.cur=s.cur;ch=true;}
+  if(s.lP1)G.lowP1=s.lP1;if(s.lP2)G.lowP2=s.lP2;
+  if(JSON.stringify(s.lastQA)!==JSON.stringify(G.lastQA)){G.lastQA=s.lastQA;ch=true;}
+  if(s.waitAns!==undefined&&s.waitAns!==G.waitAns){G.waitAns=s.waitAns;ch=true;}
+  if(s.pendingQ!==undefined)G.pendingQ=s.pendingQ;
+  if(s.gm!==undefined&&s.gm!==G.guessMode){G.guessMode=s.gm;ch=true;}
+  if(s.gt!==undefined&&s.gt!==G.gTarget){G.gTarget=s.gt;ch=true;}
+  if(s.over&&s.over!==G.gameOver){G.gameOver=s.over;showGO();return;}
+  if(ch)updateGame();
+}
+async function pushGS(p){const c=await stGet(G.room+':gs')||{};await stSet(G.room+':gs',{...c,...p});}
+
+function myBoard(){return G.online?(G.myP===1?G.lowP1:G.lowP2):(G.cur===1?G.lowP1:G.lowP2);}
+function mySec(){return G.online?(G.myP===1?G.p1:G.p2):(G.cur===1?G.p1:G.p2);}
+function theirSec(){return G.online?(G.myP===1?G.p2:G.p1):(G.cur===1?G.p2:G.p1);}
+function isMyTurn(){return !G.online||G.myP===G.cur;}
+
+function renderGame(){
+  const grid=document.getElementById('game-grid');grid.innerHTML='';
+  const board=myBoard();
+  G.agents.forEach(a=>{
+    const el=mkCard(a,{low:!!board[a.name],sel:G.guessMode&&G.gTarget===a.name});
+    el.addEventListener('click',()=>cardClick(a));
+    grid.appendChild(el);
+  });
+  updateGame();
+}
+function updateGame(){
+  const board=myBoard(),mt=isMyTurn();
+  document.querySelectorAll('#game-grid .card').forEach(c=>{
+    const n=c.dataset.name;
+    c.classList.toggle('low',!!board[n]);
+    c.classList.toggle('sel',G.guessMode&&G.gTarget===n);
+  });
+  // Header — NE PAS afficher l'agent secret
+  const head=document.getElementById('g-head');
+  if(G.online){
+    head.innerHTML=`
+      <div style="padding:5px 14px;border-radius:5px;background:#0d0d0d;border:1px solid #222;display:flex;flex-direction:column;">
+        <span style="color:#2d2d2d;font-size:.54rem;letter-spacing:.2em;font-family:'Share Tech Mono',monospace">TOUR ACTUEL</span>
+        <span style="font-weight:900;font-size:1rem;letter-spacing:.1em;color:${mt?'#ccc':'#555'}">${mt?'⚡ VOTRE TOUR':'⏳ ADVERSAIRE'}</span>
+      </div>
+      <div style="padding:5px 14px;border-radius:5px;background:#0a0a0a;border:1px solid #1a1a1a;font-family:'Share Tech Mono',monospace;color:#2d2d2d;font-size:.65rem">CODE : <strong style="color:#888">${G.room}</strong></div>
+      ${G.lastQA?`<div class="lqa" style="margin-left:auto"><span class="qq">"${G.lastQA.q}"</span><span class="qa ${G.lastQA.a==='OUI'?'qyes':'qno'}">${G.lastQA.a}</span></div>`:''}
+    `;
+  } else {
+    head.innerHTML=`
+      <div class="tour-banner">
+        <div style="display:flex;flex-direction:column;">
+          <span class="tb-label">TOUR ACTUEL</span>
+          <span class="tb-player">JOUEUR ${G.cur}</span>
+        </div>
+        ${G.lastQA?`<div class="lqa"><span class="qq">"${G.lastQA.q}"</span><span class="qa ${G.lastQA.a==='OUI'?'qyes':'qno'}">${G.lastQA.a}</span></div>`:''}
+      </div>`;
+  }
+  // Controls
+  const cp=document.getElementById('ctrl-panel');
+  if(!mt&&!G.waitAns){cp.innerHTML=`<div class="cw">⏳ En attente...</div>`;return;}
+  const otherAns=G.online&&G.waitAns&&G.myP!==G.cur;
+  const localAns=!G.online&&G.waitAns;
+  if(otherAns||localAns){
+    cp.innerHTML=`<div class="cr2"><div style="flex:1;color:#777;font-weight:700">"${G.pendingQ}"</div><button class="ban byes" onclick="answerQ('OUI')">✓ OUI</button><button class="ban bno" onclick="answerQ('NON')">✗ NON</button></div>`;return;
+  }
+  if(!mt)return;
+  let html='';
+  if(G.online&&!G.waitAns&&!G.guessMode){
+    html+=`<div class="cr2"><input class="qi" id="q-inp" placeholder="Posez votre question..." onkeydown="if(event.key==='Enter')submitQ()"/><button class="bn" onclick="submitQ()">Poser →</button></div>`;
+  }
+  if(!G.guessMode){
+    html+=`<div class="cr2"><button class="bs2" onclick="enterGuess()">🎯 Deviner l'agent</button>${G.lastQA||!G.online?`<button class="bs2" onclick="endTurn()" style="margin-left:4px">Fin de tour →</button>`:''}  </div>`;
+  } else {
+    html+=`<div class="cr2"><span class="gi">${G.gTarget?'→ '+G.gTarget:'Cliquez sur l\'agent à deviner'}</span><button class="bn" id="g-confirm" onclick="confirmGuess()" ${G.gTarget?'':'disabled style="opacity:.28;cursor:not-allowed"'}>Confirmer !</button><button class="bs2" onclick="cancelGuess()" style="margin-left:4px">Annuler</button></div>`;
+  }
+  cp.innerHTML=html;
+}
+
+function cardClick(a){
+  if(!isMyTurn())return;
+  if(G.guessMode){G.gTarget=a.name;if(G.online)pushGS({gt:a.name});updateGame();return;}
+  const b=myBoard();b[a.name]=!b[a.name];
+  if(G.online){const p=G.myP===1?{lP1:G.lowP1}:{lP2:G.lowP2};pushGS(p);}
+  updateGame();
+}
+async function submitQ(){
+  const inp=document.getElementById('q-inp');if(!inp)return;
+  const q=inp.value.trim();if(!q)return;
+  G.pendingQ=q;G.waitAns=true;inp.value='';
+  if(G.online)await pushGS({waitAns:true,pendingQ:q});updateGame();
+}
+function answerQ(ans){
+  G.lastQA={q:G.pendingQ,a:ans};G.waitAns=false;G.pendingQ='';
+  if(G.online)pushGS({lastQA:G.lastQA,waitAns:false,pendingQ:''});updateGame();
+}
+function enterGuess(){G.guessMode=true;G.gTarget=null;if(G.online)pushGS({gm:true,gt:null});updateGame();}
+function cancelGuess(){G.guessMode=false;G.gTarget=null;if(G.online)pushGS({gm:false,gt:null});updateGame();}
+async function confirmGuess(){
+  if(!G.gTarget)return;
+  const win=G.gTarget===theirSec()?.name;
+  G.gameOver=win?'WIN':'LOSS';if(G.online)await pushGS({over:G.gameOver});showGO();
+}
+function endTurn(){
+  if(G.online){
+    const np=G.cur===1?2:1;G.cur=np;G.lastQA=null;G.guessMode=false;G.gTarget=null;
+    pushGS({cur:np,lastQA:null,gm:false,gt:null,waitAns:false});updateGame();
+  } else {
+    const np=G.cur===1?2:1;
+    document.getElementById('sw-next').textContent='Joueur '+np;
+    document.getElementById('sw-warn').textContent='⚠ JOUEUR '+G.cur+' : FERMEZ LES YEUX';
+    document.getElementById('sw-btn').textContent='Joueur '+np+' est prêt →';
+    ov('switch',true);
+  }
+}
+function confirmSwitch(){
+  const np=G.cur===1?2:1;G.cur=np;G.lastQA=null;G.guessMode=false;G.gTarget=null;
+  ov('switch',false);updateGame();
+}
+function showGO(){
+  if(G.poll)clearInterval(G.poll);
+  const win=G.gameOver==='WIN';
+  document.getElementById('go-em').textContent=win?'🏆':'💀';
+  document.getElementById('go-ti').textContent=win?'VICTOIRE !':'MAUVAISE PISTE';
+  document.getElementById('go-ti').style.color=win?'#ccc':'#777';
+  const su=document.getElementById('go-su');
+  su.innerHTML=win?'L\'agent adverse était <strong style="color:#ccc">'+theirSec()?.name+'</strong>':'Ce n\'était pas le bon agent. La partie continue...';
+  document.getElementById('go-btn').textContent=win?'↺ Nouvelle partie':'Continuer →';
+  ov('go',true);
+}
+function handleGOBtn(){
+  ov('go',false);
+  if(G.gameOver==='WIN'){restart();}
+  else{G.gameOver=null;if(G.online)pushGS({over:null});endTurn();}
+}
+
+// ══ CARD BUILDER ══
+function mkCard(a,{low=false,sel=false,setup=false}={}){
+  const el=document.createElement('div');
+  el.className='card'+(low?' low':'')+(sel?' sel':'');
+  el.dataset.name=a.name;
+  if(setup)el.addEventListener('click',()=>selectSetupAgent(a));
+  el.innerHTML=`
+    <div class="ci-img">
+      <img src="${a.img}" alt="${a.name}" loading="lazy"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="fi">${a.name.slice(0,2).toUpperCase()}</div>
+      <div class="side-b ${a.side.toLowerCase()}">${a.side}</div>
+    </div>
+    <div class="cf">
+      <div class="cn">${a.name}</div>
+      <div class="cr"><span class="rt">${a.role}</span></div>
+    </div>`;
+  return el;
+}
+
+// ══ RESTART ══
+function restart(){
+  if(G.poll)clearInterval(G.poll);
+  ['switch','go','locked'].forEach(id=>ov(id,false));
+  document.getElementById('lobby-main').style.display='flex';
+  document.getElementById('lobby-join').style.display='none';
+  document.getElementById('jci').value='';
+  G={agents:[],p1:null,p2:null,lowP1:{},lowP2:{},cur:1,lastQA:null,waitAns:false,pendingQ:'',guessMode:false,gTarget:null,gameOver:null,online:false,myP:1,room:'',poll:null,setupSel:null,setupPhase:'p1'};
+  show('lobby');
+}
+</script>
+</body>
+</html>
